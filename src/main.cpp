@@ -93,6 +93,7 @@ public:
       if (not channel->m_msgs.empty() or channel->m_tx_dropped)
       {
         handler_(channel->m_msgs);
+        channel->m_msgs.clear();
       }
       else
       {
@@ -173,12 +174,15 @@ int main() {
   cout << "Creating channels\n";
   auto [tx, rx] = make_channel<MyA::MsgType>(io);
 
-  cout << "Starting actor\n";
-  start_actor<MyA>(std::move(rx));
-
+  cout << "Sending msgs\n";
   tx->send(Msg<AMsg>{"bus", 0.0, {std::string("Hey")}});
   tx = nullptr;
 
+  cout << "Starting actor\n";
+  start_actor<MyA>(std::move(rx));
+
+  cout << "Starting\n";
   io.run();
+  cout << "Done\n";
   return 0;
 }
